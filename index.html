@@ -134,10 +134,14 @@
                 </div>
               </div>
               <div class="mt-3 flex items-center gap-2">
-                <input type="file" id="file-1" accept=".jpg,.jpeg,.png" class="hidden" />
+                <!-- เลือกไฟล์จากเครื่อง -->
+                <input type="file" id="file-1" accept=".jpg,.jpeg,.png,image/*" class="hidden" />
+                <!-- เปิดกล้องถ่ายรูป -->
+                <input type="file" id="cam-1" accept="image/*" capture="environment" class="hidden" />
                 <button data-action="choose" data-for="1" class="flex-1 bg-brand-600 hover:bg-brand-700 transition-colors rounded-lg px-3 py-2 text-sm">เลือกไฟล์</button>
+                <button data-action="camera" data-for="1" class="flex-1 bg-white/10 hover:bg-white/15 rounded-lg px-3 py-2 text-sm">ถ่ายรูป</button>
                 <button data-action="replace" data-for="1" class="hidden bg-white/10 hover:bg-white/15 rounded-lg px-3 py-2 text-sm">แทนที่</button>
-                <button data-action="remove" data-for="1" class="hidden bg-rose-600/90 hover:bg-rose-700 rounded-lg px-3 py-2 text-sm">ลบ</button>
+                <button data-action="remove"  data-for="1" class="hidden bg-rose-600/90 hover:bg-rose-700 rounded-lg px-3 py-2 text-sm">ลบ</button>
               </div>
             </div>
 
@@ -158,10 +162,12 @@
                 </div>
               </div>
               <div class="mt-3 flex items-center gap-2">
-                <input type="file" id="file-2" accept=".jpg,.jpeg,.png" class="hidden" />
+                <input type="file" id="file-2" accept=".jpg,.jpeg,.png,image/*" class="hidden" />
+                <input type="file" id="cam-2"  accept="image/*" capture="environment" class="hidden" />
                 <button data-action="choose" data-for="2" class="flex-1 bg-brand-600 hover:bg-brand-700 transition-colors rounded-lg px-3 py-2 text-sm">เลือกไฟล์</button>
+                <button data-action="camera" data-for="2" class="flex-1 bg-white/10 hover:bg-white/15 rounded-lg px-3 py-2 text-sm">ถ่ายรูป</button>
                 <button data-action="replace" data-for="2" class="hidden bg-white/10 hover:bg-white/15 rounded-lg px-3 py-2 text-sm">แทนที่</button>
-                <button data-action="remove" data-for="2" class="hidden bg-rose-600/90 hover:bg-rose-700 rounded-lg px-3 py-2 text-sm">ลบ</button>
+                <button data-action="remove"  data-for="2" class="hidden bg-rose-600/90 hover:bg-rose-700 rounded-lg px-3 py-2 text-sm">ลบ</button>
               </div>
             </div>
 
@@ -182,10 +188,12 @@
                 </div>
               </div>
               <div class="mt-3 flex items-center gap-2">
-                <input type="file" id="file-3" accept=".jpg,.jpeg,.png" class="hidden" />
+                <input type="file" id="file-3" accept=".jpg,.jpeg,.png,image/*" class="hidden" />
+                <input type="file" id="cam-3"  accept="image/*" capture="environment" class="hidden" />
                 <button data-action="choose" data-for="3" class="flex-1 bg-brand-600 hover:bg-brand-700 transition-colors rounded-lg px-3 py-2 text-sm">เลือกไฟล์</button>
+                <button data-action="camera" data-for="3" class="flex-1 bg-white/10 hover:bg-white/15 rounded-lg px-3 py-2 text-sm">ถ่ายรูป</button>
                 <button data-action="replace" data-for="3" class="hidden bg-white/10 hover:bg-white/15 rounded-lg px-3 py-2 text-sm">แทนที่</button>
-                <button data-action="remove" data-for="3" class="hidden bg-rose-600/90 hover:bg-rose-700 rounded-lg px-3 py-2 text-sm">ลบ</button>
+                <button data-action="remove"  data-for="3" class="hidden bg-rose-600/90 hover:bg-rose-700 rounded-lg px-3 py-2 text-sm">ลบ</button>
               </div>
             </div>
           </div>
@@ -219,7 +227,6 @@
 
   <script>
     /*** ========= ตั้งค่าเชื่อมต่อแต่ละพื้นที่ ========= */
-    // วาง URL /exec ของ Apps Script ตามพื้นที่
     const GAS_ENDPOINTS = {
       QL : 'https://script.google.com/macros/s/AKfycbwdEIA3MMMTbGJy1oWAOrSkdBu9D5lsPLFmVsu8lB8ecWoaemwJtQa_dXprDsx0yd34ig/exec',
       LK2: 'https://script.google.com/macros/s/AKfycbzMH-WzbOnVdO1iTlL4BpC0AzMdJspsPTO0VGvEGwlpEE6L9zhIH4MO2Nx56Rzt10A0/exec',
@@ -228,10 +235,8 @@
       PP9: 'https://script.google.com/macros/s/AKfycbzCuBnbboVlfpFQ7Q7dsi6_H8BqgNruPAfVepQscmzIo0x4D_Luca9z2wO4HwmCUW6e/exec'
     };
 
-    // ตั้ง secret ต่อพื้นที่ (ให้ตรงกับ CONFIG.APP_SECRET ของ Apps Script แต่ละตัว)
-    // ถ้าไม่อยากแยกเป็นรายพื้นที่ ให้ใส่ที่ __DEFAULT__ แล้วลบ key อื่น ๆ ออกได้
     const APP_SECRETS = {
-      __DEFAULT__: 'NPS_SHARED_SECRET_2025', // ใช้เป็นค่า fallback
+      __DEFAULT__: 'NPS_SHARED_SECRET_2025',
       QL : 'SECRET_QL_2025',
       LK2: 'SECRET_LK2_2025',
       PP7: 'SECRET_PP7_2025',
@@ -239,7 +244,6 @@
       PP9: 'SECRET_PP9_2025'
     };
 
-    // รายการจุดวัดตามพื้นที่
     const POINTS = {
       QL: ['CO QL'],
       LK2: ['CO LK2'],
@@ -354,43 +358,50 @@
     }
 
     function attachUploadHandlers(slot) {
-      const input     = document.getElementById(`file-${slot}`);
-      const chooseBtn = document.querySelector(`button[data-action="choose"][data-for="${slot}"]`);
-      const replaceBtn= document.querySelector(`button[data-action="replace"][data-for="${slot}"]`);
-      const removeBtn = document.querySelector(`button[data-action="remove"][data-for="${slot}"]`);
+      const fileInput  = document.getElementById(`file-${slot}`); // เลือกไฟล์
+      const camInput   = document.getElementById(`cam-${slot}`);  // เปิดกล้อง
+      const chooseBtn  = document.querySelector(`button[data-action="choose"][data-for="${slot}"]`);
+      const cameraBtn  = document.querySelector(`button[data-action="camera"][data-for="${slot}"]`);
+      const replaceBtn = document.querySelector(`button[data-action="replace"][data-for="${slot}"]`);
+      const removeBtn  = document.querySelector(`button[data-action="remove"][data-for="${slot}"]`);
 
-      function openPicker(){ input.click(); }
-      chooseBtn.addEventListener('click', e => { e.preventDefault(); openPicker(); });
-      replaceBtn.addEventListener('click', e => { e.preventDefault(); openPicker(); });
-
-      removeBtn.addEventListener('click', e => {
-        e.preventDefault();
-        input.value = '';
-        filesState[slot] = null;
-        setPreview(slot, null);
-        validate();
-      });
-
-      input.addEventListener('change', () => {
-        const file = input.files && input.files[0];
+      function handleFile(file){
         if (!file) return;
-        const ok = /\.(jpe?g|png)$/i.test(file.name);
+        const ok = /\.(jpe?g|png)$/i.test(file.name) || /image\/(jpe?g|png)/i.test(file.type);
         if (!ok) {
           showToast('ไฟล์ไม่ถูกต้อง ต้องเป็น .jpg, .jpeg หรือ .png');
-          input.value = '';
           return;
         }
         filesState[slot] = file;
         setPreview(slot, file);
         validate();
+      }
+
+      function openPicker(){ fileInput.click(); }
+      function openCamera(){ camInput.click(); }
+
+      chooseBtn.addEventListener('click', e => { e.preventDefault(); openPicker(); });
+      cameraBtn.addEventListener('click', e => { e.preventDefault(); openCamera(); });
+      replaceBtn.addEventListener('click', e => { e.preventDefault(); openPicker(); });
+
+      removeBtn.addEventListener('click', e => {
+        e.preventDefault();
+        fileInput.value = '';
+        camInput.value  = '';
+        filesState[slot] = null;
+        setPreview(slot, null);
+        validate();
       });
+
+      fileInput.addEventListener('change', () => handleFile(fileInput.files && fileInput.files[0]));
+      camInput .addEventListener('change', () => handleFile(camInput.files  && camInput.files[0]));
     }
 
     async function fileToDataURL(file){
       return new Promise((resolve, reject) => {
         const r = new FileReader();
         r.onerror = reject;
-        r.onload  = () => resolve(r.result); // data:image/jpeg;base64,....
+        r.onload  = () => resolve(r.result);
         r.readAsDataURL(file);
       });
     }
@@ -405,14 +416,8 @@
       const endpoint = GAS_ENDPOINTS[area];
       const secret   = APP_SECRETS[area] ?? APP_SECRETS.__DEFAULT__;
 
-      if (!endpoint) {
-        showToast('ยังไม่ได้ตั้งค่า URL ของพื้นที่นี้');
-        return;
-      }
-      if (!secret) {
-        showToast('ยังไม่ได้ตั้งค่า secret ของพื้นที่นี้');
-        return;
-      }
+      if (!endpoint) { showToast('ยังไม่ได้ตั้งค่า URL ของพื้นที่นี้'); return; }
+      if (!secret)   { showToast('ยังไม่ได้ตั้งค่า secret ของพื้นที่นี้'); return; }
 
       saveBtn.disabled = true;
       saveBtn.textContent = 'กำลังอัปโหลด...';
@@ -420,14 +425,14 @@
       try {
         const files  = [filesState[1], filesState[2], filesState[3]];
         const images = await Promise.all(files.map(async f => ({
-          name: f.name,
-          type: f.type,
+          name: f.name || `photo-${Date.now()}.jpg`,
+          type: f.type || 'image/jpeg',
           data: await fileToDataURL(f)
         })));
 
         const res = await fetch(endpoint, {
           method: 'POST',
-          headers: { 'Content-Type': 'text/plain;charset=utf-8' }, // หรือ 'application/json'
+          headers: { 'Content-Type': 'text/plain;charset=utf-8' },
           body: JSON.stringify({ secret, area, point, images })
         });
 
