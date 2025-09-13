@@ -1,0 +1,458 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>AUTO Report Uploader</title>
+
+  <!-- Inter font -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
+
+  <!-- Tailwind via CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: { sans: ['Inter', 'ui-sans-serif', 'system-ui', 'sans-serif'] },
+          colors: {
+            base: { bg: '#0f172a', card: '#111827', mut: '#94a3b8' },
+            brand: { 50:'#eef2ff',100:'#e0e7ff',200:'#c7d2fe',300:'#a5b4fc',400:'#818cf8',500:'#6366f1',600:'#4f46e5',700:'#4338ca' }
+          },
+          boxShadow: { soft: '0 8px 30px rgba(0,0,0,0.25)' }
+        }
+      }
+    }
+  </script>
+  <style>
+    :root { color-scheme: dark; }
+    * { outline-offset: 2px; }
+    .glass{background:linear-gradient(180deg,rgba(255,255,255,.04),rgba(255,255,255,.02));backdrop-filter:blur(6px)}
+    .thumb img{transition:transform .2s ease}
+    .thumb:hover img{transform:scale(1.02)}
+    .step-dot::after{content:'';position:absolute;top:50%;left:calc(100% + .25rem);width:40px;height:2px;background:rgba(255,255,255,.15);transform:translateY(-50%)}
+    .step-dot:last-child::after{display:none}
+    .fade-in{animation:fade .25s ease-out}
+    @keyframes fade{from{opacity:0;transform:translateY(4px)}to{opacity:1;transform:translateY(0)}}
+  </style>
+</head>
+<body class="bg-base-bg text-white font-sans min-h-screen flex flex-col">
+
+  <!-- Header -->
+  <header class="w-full border-b border-white/10">
+    <div class="max-w-6xl mx-auto px-4 md:px-6 py-5 flex items-center justify-between">
+      <div class="flex items-center gap-3">
+        <div class="w-9 h-9 rounded-xl bg-brand-600 grid place-items-center shadow-soft">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+            <path d="M5 12h14M12 5v14" stroke="white" stroke-width="2" stroke-linecap="round"/>
+          </svg>
+        </div>
+        <div>
+          <h1 class="text-xl md:text-2xl font-semibold tracking-tight">AUTO Report Uploader</h1>
+          <p class="text-xs text-base-mut">v1.0</p>
+        </div>
+      </div>
+      <div class="hidden md:flex items-center gap-2 text-base-mut text-sm">
+        <span class="hidden sm:inline">NPS – Analyzer-portable</span>
+        <span class="opacity-40">•</span>
+        <span>Client-side</span>
+      </div>
+    </div>
+  </header>
+
+  <!-- Step indicator -->
+  <section class="w-full">
+    <div class="max-w-3xl mx-auto px-4 md:px-6 pt-6">
+      <nav aria-label="ขั้นตอน" class="glass rounded-xl p-4 md:p-5 border border-white/10">
+        <ol class="flex items-center justify-between md:justify-center md:gap-10">
+          <li class="relative step-dot flex items-center gap-2 md:gap-3" id="step-1">
+            <span class="w-6 h-6 grid place-items-center rounded-full bg-brand-600 text-white text-xs font-semibold">1</span>
+            <span class="text-sm md:text-base">เลือกพื้นที่</span>
+          </li>
+          <li class="relative step-dot flex items-center gap-2 md:gap-3 opacity-70" id="step-2">
+            <span class="w-6 h-6 grid place-items-center rounded-full bg-white/10 text-white text-xs font-semibold">2</span>
+            <span class="text-sm md:text-base">เลือกจุดวัด</span>
+          </li>
+          <li class="relative flex items-center gap-2 md:gap-3 opacity-70" id="step-3">
+            <span class="w-6 h-6 grid place-items-center rounded-full bg-white/10 text-white text-xs font-semibold">3</span>
+            <span class="text-sm md:text-base">แนบรูป & บันทึก</span>
+          </li>
+        </ol>
+      </nav>
+    </div>
+  </section>
+
+  <!-- Main Card -->
+  <main class="flex-1 w-full">
+    <div class="max-w-3xl mx-auto px-4 md:px-6 py-6 md:py-10">
+      <div class="glass rounded-2xl border border-white/10 shadow-soft p-5 md:p-8">
+
+        <!-- Section 1: Area -->
+        <section class="space-y-2 mb-6">
+          <label for="area" class="block text-sm font-medium">เลือกพื้นที่ (Plant/Area)</label>
+          <select id="area" class="w-full bg-base-card border border-white/10 rounded-xl px-4 py-3 focus:ring-2 focus:ring-brand-500 focus:border-brand-500 outline-none" aria-describedby="area-error">
+            <option value="">-- กรุณาเลือกพื้นที่ --</option>
+            <option value="QL">QL</option>
+            <option value="LK2">LK2</option>
+            <option value="PP7">PP7</option>
+            <option value="PP8">PP8</option>
+            <option value="PP9">PP9</option>
+          </select>
+          <p id="area-error" class="text-rose-400 text-sm mt-1 hidden">กรุณาเลือกพื้นที่</p>
+        </section>
+
+        <!-- Section 2: Measuring Point -->
+        <section class="space-y-2 mb-8">
+          <label for="point" class="block text-sm font-medium">เลือกจุดที่ใช้วัด (Measuring Point)</label>
+          <select id="point" class="w-full bg-base-card border border-white/10 rounded-xl px-4 py-3 focus:ring-2 focus:ring-brand-500 focus:border-brand-500 outline-none" aria-describedby="point-error" disabled>
+            <option value="">-- กรุณาเลือกจุดวัด --</option>
+          </select>
+          <p id="point-error" class="text-rose-400 text-sm mt-1 hidden">กรุณาเลือกจุดวัด</p>
+        </section>
+
+        <!-- Section 3: Uploads -->
+        <section>
+          <h2 class="text-lg font-semibold mb-3">แนบรูปตรวจสอบ (3 รูป)</h2>
+
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+            <!-- Slot 1 -->
+            <div class="bg-base-card/60 border border-white/10 rounded-xl p-4 flex flex-col" data-slot="1">
+              <div class="flex items-center justify-between mb-3">
+                <span class="text-sm text-base-mut">รูปที่ 1</span>
+                <span class="text-xs px-2 py-0.5 rounded-full bg-white/10 text-white">จำเป็น</span>
+              </div>
+              <div class="flex-1">
+                <div id="preview-1" class="relative group aspect-[4/3] rounded-lg border border-dashed border-white/15 bg-white/5 grid place-items-center overflow-hidden thumb">
+                  <div class="text-center px-3">
+                    <div class="mx-auto mb-2 w-10 h-10 rounded-full bg-white/10 grid place-items-center">
+                      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M12 5v14M5 12h14" stroke="white" stroke-width="2" stroke-linecap="round"/></svg>
+                    </div>
+                    <p class="text-sm text-base-mut">ยังไม่ได้เลือกไฟล์</p>
+                  </div>
+                </div>
+              </div>
+              <div class="mt-3 flex items-center gap-2">
+                <input type="file" id="file-1" accept=".jpg,.jpeg,.png" class="hidden" />
+                <button data-action="choose" data-for="1" class="flex-1 bg-brand-600 hover:bg-brand-700 transition-colors rounded-lg px-3 py-2 text-sm">เลือกไฟล์</button>
+                <button data-action="replace" data-for="1" class="hidden bg-white/10 hover:bg-white/15 rounded-lg px-3 py-2 text-sm">แทนที่</button>
+                <button data-action="remove" data-for="1" class="hidden bg-rose-600/90 hover:bg-rose-700 rounded-lg px-3 py-2 text-sm">ลบ</button>
+              </div>
+            </div>
+
+            <!-- Slot 2 -->
+            <div class="bg-base-card/60 border border-white/10 rounded-xl p-4 flex flex-col" data-slot="2">
+              <div class="flex items-center justify-between mb-3">
+                <span class="text-sm text-base-mut">รูปที่ 2</span>
+                <span class="text-xs px-2 py-0.5 rounded-full bg-white/10 text-white">จำเป็น</span>
+              </div>
+              <div class="flex-1">
+                <div id="preview-2" class="relative group aspect-[4/3] rounded-lg border border-dashed border-white/15 bg-white/5 grid place-items-center overflow-hidden thumb">
+                  <div class="text-center px-3">
+                    <div class="mx-auto mb-2 w-10 h-10 rounded-full bg-white/10 grid place-items-center">
+                      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M12 5v14M5 12h14" stroke="white" stroke-width="2" stroke-linecap="round"/></svg>
+                    </div>
+                    <p class="text-sm text-base-mut">ยังไม่ได้เลือกไฟล์</p>
+                  </div>
+                </div>
+              </div>
+              <div class="mt-3 flex items-center gap-2">
+                <input type="file" id="file-2" accept=".jpg,.jpeg,.png" class="hidden" />
+                <button data-action="choose" data-for="2" class="flex-1 bg-brand-600 hover:bg-brand-700 transition-colors rounded-lg px-3 py-2 text-sm">เลือกไฟล์</button>
+                <button data-action="replace" data-for="2" class="hidden bg-white/10 hover:bg-white/15 rounded-lg px-3 py-2 text-sm">แทนที่</button>
+                <button data-action="remove" data-for="2" class="hidden bg-rose-600/90 hover:bg-rose-700 rounded-lg px-3 py-2 text-sm">ลบ</button>
+              </div>
+            </div>
+
+            <!-- Slot 3 -->
+            <div class="bg-base-card/60 border border-white/10 rounded-xl p-4 flex flex-col" data-slot="3">
+              <div class="flex items-center justify-between mb-3">
+                <span class="text-sm text-base-mut">รูปที่ 3</span>
+                <span class="text-xs px-2 py-0.5 rounded-full bg-white/10 text-white">จำเป็น</span>
+              </div>
+              <div class="flex-1">
+                <div id="preview-3" class="relative group aspect-[4/3] rounded-lg border border-dashed border-white/15 bg-white/5 grid place-items-center overflow-hidden thumb">
+                  <div class="text-center px-3">
+                    <div class="mx-auto mb-2 w-10 h-10 rounded-full bg-white/10 grid place-items-center">
+                      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M12 5v14M5 12h14" stroke="white" stroke-width="2" stroke-linecap="round"/></svg>
+                    </div>
+                    <p class="text-sm text-base-mut">ยังไม่ได้เลือกไฟล์</p>
+                  </div>
+                </div>
+              </div>
+              <div class="mt-3 flex items-center gap-2">
+                <input type="file" id="file-3" accept=".jpg,.jpeg,.png" class="hidden" />
+                <button data-action="choose" data-for="3" class="flex-1 bg-brand-600 hover:bg-brand-700 transition-colors rounded-lg px-3 py-2 text-sm">เลือกไฟล์</button>
+                <button data-action="replace" data-for="3" class="hidden bg-white/10 hover:bg-white/15 rounded-lg px-3 py-2 text-sm">แทนที่</button>
+                <button data-action="remove" data-for="3" class="hidden bg-rose-600/90 hover:bg-rose-700 rounded-lg px-3 py-2 text-sm">ลบ</button>
+              </div>
+            </div>
+          </div>
+
+          <p id="files-error" class="text-rose-400 text-sm mt-3 hidden">กรุณาอัปโหลดรูปให้ครบทั้ง 3 รูป</p>
+
+          <!-- Save button -->
+          <div class="mt-6 flex items-center justify-end gap-3">
+            <button id="saveBtn" class="px-5 py-3 rounded-xl bg-brand-700 hover:bg-brand-600 disabled:opacity-40 disabled:cursor-not-allowed transition-colors text-white font-medium">
+              บันทึกรูป
+            </button>
+          </div>
+        </section>
+      </div>
+    </div>
+  </main>
+
+  <!-- Footer -->
+  <footer class="w-full border-t border-white/10">
+    <div class="max-w-6xl mx-auto px-4 md:px-6 py-5 text-center text-sm text-base-mut">
+      © NPS – Auto Report
+    </div>
+  </footer>
+
+  <!-- Toast -->
+  <div id="toast" class="fixed bottom-4 left-1/2 -translate-x-1/2 z-50 hidden">
+    <div class="rounded-xl bg-white/10 border border-white/15 backdrop-blur px-4 py-3 shadow-soft">
+      <p id="toast-text" class="text-sm"></p>
+    </div>
+  </div>
+
+  <script>
+    /*** ========= ตั้งค่าเชื่อมต่อแต่ละพื้นที่ ========= */
+    // วาง URL /exec ของ Apps Script ตามพื้นที่
+    const GAS_ENDPOINTS = {
+      QL : 'https://script.google.com/macros/s/AKfycbwdEIA3MMMTbGJy1oWAOrSkdBu9D5lsPLFmVsu8lB8ecWoaemwJtQa_dXprDsx0yd34ig/exec',
+      LK2: 'https://script.google.com/macros/s/AKfycbzMH-WzbOnVdO1iTlL4BpC0AzMdJspsPTO0VGvEGwlpEE6L9zhIH4MO2Nx56Rzt10A0/exec',
+      PP7: 'https://script.google.com/macros/s/AKfycbyLZMaAvbNd3noIHtejYMDRkIonxPRlY_O16NovDLfapllfzBhBsyKsaE1bwMqWGBI/exec',
+      PP8: 'https://script.google.com/macros/s/AKfycbzWxVuZl16t69-CIK705C-TAaE_Zp0c1j4qMzf4icCwXBc13Kxo5H0tdgzH2JK64ROr/exec',
+      PP9: 'https://script.google.com/macros/s/AKfycbzCuBnbboVlfpFQ7Q7dsi6_H8BqgNruPAfVepQscmzIo0x4D_Luca9z2wO4HwmCUW6e/exec'
+    };
+
+    // ตั้ง secret ต่อพื้นที่ (ให้ตรงกับ CONFIG.APP_SECRET ของ Apps Script แต่ละตัว)
+    // ถ้าไม่อยากแยกเป็นรายพื้นที่ ให้ใส่ที่ __DEFAULT__ แล้วลบ key อื่น ๆ ออกได้
+    const APP_SECRETS = {
+      __DEFAULT__: 'NPS_SHARED_SECRET_2025', // ใช้เป็นค่า fallback
+      QL : 'SECRET_QL_2025',
+      LK2: 'SECRET_LK2_2025',
+      PP7: 'SECRET_PP7_2025',
+      PP8: 'SECRET_PP8_2025',
+      PP9: 'SECRET_PP9_2025'
+    };
+
+    // รายการจุดวัดตามพื้นที่
+    const POINTS = {
+      QL: ['CO QL'],
+      LK2: ['CO LK2'],
+      PP7: ['ECONOMILIZER 1','ECONOMILIZER 2','INLET ESP 1','INLET ESP 2','INLET ID FAN 1','INLET ID FAN 2','INLET ID FAN 3','OUTLET ID FAN 1','OUTLET ID FAN 2'],
+      PP8: ['INLET ESP 1','INLET ESP 2','INLET IDFAN 1','INLET IDFAN 2','FLUE GAS 1','FLUE GAS 2'],
+      PP9: ['ESP 1','ESP 2','ESP 3','ESP 4','ESP 5','ESP 6','ESP 7','ESP 8','ECO 1','ECO 2','ECO 3','ECO 4','ECO 5','ECO 6','AFTER APH 1','AFTER APH 2','AFTER APH 3','AFTER APH 4','AFTER APH 5','AFTER APH 6','BEFORE APH 1','BEFORE APH 2','BEFORE APH 3','BEFORE APH 4','BEFORE APH 5','BEFORE APH 6']
+    };
+
+    const areaEl = document.getElementById('area');
+    const pointEl = document.getElementById('point');
+    const areaErr = document.getElementById('area-error');
+    const pointErr = document.getElementById('point-error');
+    const filesErr = document.getElementById('files-error');
+    const saveBtn = document.getElementById('saveBtn');
+
+    const steps = {
+      1: document.getElementById('step-1'),
+      2: document.getElementById('step-2'),
+      3: document.getElementById('step-3')
+    };
+
+    // เก็บสถานะไฟล์
+    const filesState = { 1: null, 2: null, 3: null };
+
+    function showToast(text) {
+      const toast = document.getElementById('toast');
+      const tt = document.getElementById('toast-text');
+      tt.textContent = text;
+      toast.classList.remove('hidden');
+      toast.classList.add('fade-in');
+      setTimeout(() => {
+        toast.classList.add('hidden');
+        toast.classList.remove('fade-in');
+      }, 2800);
+    }
+
+    function setStepState() {
+      const hasArea = !!areaEl.value;
+      const hasPoint = !!pointEl.value;
+      const has3 = filesState[1] && filesState[2] && filesState[3];
+      steps[1].classList.remove('opacity-70');
+      steps[2].classList.toggle('opacity-70', !hasArea);
+      steps[2].querySelector('span.w-6').classList.toggle('bg-brand-600', hasPoint);
+      steps[2].querySelector('span.w-6').classList.toggle('bg-white/10', !hasPoint);
+      steps[3].classList.toggle('opacity-70', !(hasArea && hasPoint));
+      steps[3].querySelector('span.w-6').classList.toggle('bg-brand-600', has3);
+      steps[3].querySelector('span.w-6').classList.toggle('bg-white/10', !has3);
+    }
+
+    function validate() {
+      const v = {
+        area: !!areaEl.value,
+        point: !!pointEl.value,
+        files: !!(filesState[1] && filesState[2] && filesState[3])
+      };
+      areaErr.classList.toggle('hidden', v.area);
+      pointErr.classList.toggle('hidden', v.point);
+      filesErr.classList.toggle('hidden', v.files);
+      saveBtn.disabled = !(v.area && v.point && v.files);
+      setStepState();
+      return v.area && v.point && v.files;
+    }
+
+    function resetPointDropdown() {
+      pointEl.innerHTML = '<option value="">-- กรุณาเลือกจุดวัด --</option>';
+      pointEl.value = '';
+    }
+
+    function populatePoints(area) {
+      resetPointDropdown();
+      if (!area || !POINTS[area]) { pointEl.disabled = true; return; }
+      POINTS[area].forEach(p => {
+        const opt = document.createElement('option');
+        opt.value = p;
+        opt.textContent = p;
+        pointEl.appendChild(opt);
+      });
+      pointEl.disabled = false;
+    }
+
+    // preview รูป
+    function setPreview(slot, file) {
+      const preview = document.getElementById(`preview-${slot}`);
+      const chooseBtn = document.querySelector(`button[data-action="choose"][data-for="${slot}"]`);
+      const replaceBtn = document.querySelector(`button[data-action="replace"][data-for="${slot}"]`);
+      const removeBtn  = document.querySelector(`button[data-action="remove"][data-for="${slot}"]`);
+
+      if (!file) {
+        preview.innerHTML = `
+          <div class="text-center px-3">
+            <div class="mx-auto mb-2 w-10 h-10 rounded-full bg-white/10 grid place-items-center">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                <path d="M12 5v14M5 12h14" stroke="white" stroke-width="2" stroke-linecap="round"/>
+              </svg>
+            </div>
+            <p class="text-sm text-base-mut">ยังไม่ได้เลือกไฟล์</p>
+          </div>`;
+        chooseBtn.classList.remove('hidden');
+        replaceBtn.classList.add('hidden');
+        removeBtn.classList.add('hidden');
+        return;
+      }
+
+      const reader = new FileReader();
+      reader.onload = e => {
+        preview.innerHTML = `<img src="${e.target.result}" alt="ตัวอย่างรูปที่ ${slot}" class="w-full h-full object-cover" onerror="this.src='';this.style.display='none'">`;
+        chooseBtn.classList.add('hidden');
+        replaceBtn.classList.remove('hidden');
+        removeBtn.classList.remove('hidden');
+      };
+      reader.readAsDataURL(file);
+    }
+
+    function attachUploadHandlers(slot) {
+      const input     = document.getElementById(`file-${slot}`);
+      const chooseBtn = document.querySelector(`button[data-action="choose"][data-for="${slot}"]`);
+      const replaceBtn= document.querySelector(`button[data-action="replace"][data-for="${slot}"]`);
+      const removeBtn = document.querySelector(`button[data-action="remove"][data-for="${slot}"]`);
+
+      function openPicker(){ input.click(); }
+      chooseBtn.addEventListener('click', e => { e.preventDefault(); openPicker(); });
+      replaceBtn.addEventListener('click', e => { e.preventDefault(); openPicker(); });
+
+      removeBtn.addEventListener('click', e => {
+        e.preventDefault();
+        input.value = '';
+        filesState[slot] = null;
+        setPreview(slot, null);
+        validate();
+      });
+
+      input.addEventListener('change', () => {
+        const file = input.files && input.files[0];
+        if (!file) return;
+        const ok = /\.(jpe?g|png)$/i.test(file.name);
+        if (!ok) {
+          showToast('ไฟล์ไม่ถูกต้อง ต้องเป็น .jpg, .jpeg หรือ .png');
+          input.value = '';
+          return;
+        }
+        filesState[slot] = file;
+        setPreview(slot, file);
+        validate();
+      });
+    }
+
+    async function fileToDataURL(file){
+      return new Promise((resolve, reject) => {
+        const r = new FileReader();
+        r.onerror = reject;
+        r.onload  = () => resolve(r.result); // data:image/jpeg;base64,....
+        r.readAsDataURL(file);
+      });
+    }
+
+    // บันทึกรูป → POST ไป Apps Script ของพื้นที่ที่เลือก
+    async function saveImages() {
+      if (!validate()) { showToast('กรุณากรอกข้อมูลให้ครบถ้วน'); return; }
+
+      const area  = areaEl.value;
+      const point = pointEl.value;
+
+      const endpoint = GAS_ENDPOINTS[area];
+      const secret   = APP_SECRETS[area] ?? APP_SECRETS.__DEFAULT__;
+
+      if (!endpoint) {
+        showToast('ยังไม่ได้ตั้งค่า URL ของพื้นที่นี้');
+        return;
+      }
+      if (!secret) {
+        showToast('ยังไม่ได้ตั้งค่า secret ของพื้นที่นี้');
+        return;
+      }
+
+      saveBtn.disabled = true;
+      saveBtn.textContent = 'กำลังอัปโหลด...';
+
+      try {
+        const files  = [filesState[1], filesState[2], filesState[3]];
+        const images = await Promise.all(files.map(async f => ({
+          name: f.name,
+          type: f.type,
+          data: await fileToDataURL(f)
+        })));
+
+        const res = await fetch(endpoint, {
+          method: 'POST',
+          headers: { 'Content-Type': 'text/plain;charset=utf-8' }, // หรือ 'application/json'
+          body: JSON.stringify({ secret, area, point, images })
+        });
+
+        const out = await res.json().catch(() => ({}));
+        if (!res.ok || !out.ok) throw new Error(out.error || `HTTP ${res.status}`);
+
+        [1,2,3].forEach(i => { filesState[i] = null; setPreview(i, null); });
+        showToast(`บันทึกสำเร็จ • พื้นที่: ${area} / จุดวัด: ${point}`);
+      } catch (err) {
+        console.error(err);
+        showToast('อัปโหลดล้มเหลว: ' + err.message);
+      } finally {
+        saveBtn.disabled = false;
+        saveBtn.textContent = 'บันทึกรูป';
+      }
+    }
+
+    // Events
+    areaEl.addEventListener('change', () => { populatePoints(areaEl.value); pointErr.classList.add('hidden'); validate(); });
+    pointEl.addEventListener('change', validate);
+    saveBtn.addEventListener('click', e => { e.preventDefault(); saveImages(); });
+
+    // Init
+    [1,2,3].forEach(attachUploadHandlers);
+    validate();
+  </script>
+</body>
+</html>
